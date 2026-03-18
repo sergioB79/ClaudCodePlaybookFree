@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code Playbook — Structured AI Workflows</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Fraunces:ital,opsz,wght@0,9..144,200;0,9..144,700;1,9..144,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0c0e;
+    --surface: #111318;
+    --surface2: #181b21;
+    --border: #222630;
+    --border2: #2d3240;
+    --accent: #c8f560;
+    --accent2: #5cf5c8;
+    --accent3: #f5c85c;
+    --text: #e8eaf0;
+    --text2: #8a8fa8;
+    --text3: #555b72;
+    --danger: #f56060;
+    --purple: #c8a8f5;
+    --mono: 'DM Mono', monospace;
+    --serif: 'Fraunces', Georgia, serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.7;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(200,245,96,0.012) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(200,245,96,0.012) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HEADER */
+  header {
+    position: relative;
+    z-index: 10;
+    border-bottom: 1px solid var(--border);
+    padding: 64px 48px 52px;
+    max-width: 1040px;
+    margin: 0 auto;
+  }
+
+  .label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .label::before {
+    content: '';
+    display: inline-block;
+    width: 20px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  h1 {
+    font-family: var(--serif);
+    font-size: clamp(38px, 6vw, 68px);
+    font-weight: 700;
+    line-height: 1.03;
+    color: var(--text);
+    margin-bottom: 20px;
+  }
+  h1 em { font-style: italic; font-weight: 200; color: var(--accent); }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--text2);
+    max-width: 600px;
+    margin-bottom: 32px;
+  }
+
+  .meta-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .meta-tag {
+    font-size: 11px;
+    color: var(--text3);
+    border: 1px solid var(--border2);
+    padding: 4px 10px;
+    border-radius: 2px;
+  }
+
+  /* TOC */
+  .toc {
+    position: relative;
+    z-index: 1;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 40px 48px;
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+
+  .toc-label {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text3);
+    padding-top: 4px;
+  }
+
+  .toc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 4px 24px;
+  }
+
+  .toc-item {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    text-decoration: none;
+    padding: 3px 0;
+    color: var(--text2);
+    font-size: 12px;
+    transition: color 0.2s;
+  }
+  .toc-item:hover { color: var(--accent); }
+  .toc-num { color: var(--text3); font-size: 10px; flex-shrink: 0; }
+
+  /* NAV */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(11,12,14,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  nav ul {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 0 48px;
+    display: flex;
+    gap: 0;
+    list-style: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  nav ul::-webkit-scrollbar { display: none; }
+  nav a {
+    display: block;
+    padding: 13px 14px;
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text3);
+    text-decoration: none;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  nav a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* MAIN */
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 0 48px 80px;
+  }
+
+  section {
+    border-bottom: 1px solid var(--border);
+    padding: 60px 0;
+  }
+  section:last-child { border-bottom: none; }
+
+  .section-num {
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  h2 {
+    font-family: var(--serif);
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .section-intro {
+    font-size: 13px;
+    color: var(--text2);
+    max-width: 680px;
+    margin-bottom: 32px;
+    margin-top: 8px;
+  }
+
+  h3 {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 12px;
+    margin-top: 36px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  h3:first-of-type { margin-top: 0; }
+
+  h4 {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  p {
+    color: var(--text2);
+    margin-bottom: 14px;
+    max-width: 700px;
+    font-size: 13px;
+  }
+
+  ul, ol {
+    color: var(--text2);
+    font-size: 13px;
+    padding-left: 20px;
+    margin-bottom: 16px;
+    max-width: 700px;
+  }
+  li { margin-bottom: 5px; }
+
+  /* CODE */
+  .code-block {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 3px;
+    margin: 16px 0 24px;
+    overflow: hidden;
+  }
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 16px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+  .code-lang { font-size: 10px; color: var(--text3); letter-spacing: 0.1em; text-transform: uppercase; }
+  .code-label { font-size: 10px; color: var(--accent); }
+  pre { padding: 18px 20px; overflow-x: auto; font-size: 12px; line-height: 1.65; }
+  code { color: var(--accent2); }
+  .cm { color: var(--text3); }
+  .ky { color: var(--accent3); }
+  .vl { color: var(--accent); }
+  .fl { color: var(--purple); }
+  .er { color: var(--danger); }
+  p code, li code {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    padding: 1px 6px;
+    border-radius: 2px;
+    font-size: 11.5px;
+    color: var(--accent2);
+  }
+
+  /* CALLOUTS */
+  .callout {
+    border-left: 3px solid var(--accent3);
+    background: rgba(245,200,92,0.04);
+    padding: 14px 18px;
+    margin: 16px 0 24px;
+    max-width: 700px;
+  }
+  .callout.danger { border-color: var(--danger); background: rgba(245,96,96,0.04); }
+  .callout.green { border-color: var(--accent); background: rgba(200,245,96,0.04); }
+  .callout.purple { border-color: var(--purple); background: rgba(200,168,245,0.04); }
+  .callout-title {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+    color: var(--accent3);
+  }
+  .callout.danger .callout-title { color: var(--danger); }
+  .callout.green .callout-title { color: var(--accent); }
+  .callout.purple .callout-title { color: var(--purple); }
+  .callout p { color: var(--text2); margin: 0; font-size: 12.5px; }
+
+  /* STEPS */
+  .steps { counter-reset: step; margin: 20px 0; }
+  .step {
+    counter-increment: step;
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+    align-items: start;
+  }
+  .step-num {
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--border2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: var(--text3);
+    flex-shrink: 0;
+  }
+  .step-num::before { content: counter(step, decimal-leading-zero); }
+  .step-content h4 { font-size: 13px; margin-bottom: 3px; }
+  .step-content p { margin: 0; font-size: 12.5px; }
+
+  /* GRID CARDS */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin: 20px 0; }
+  .card { background: var(--surface); border: 1px solid var(--border); padding: 20px; }
+  .card-label { font-size: 10px; color: var(--text3); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 8px; }
+  .card-title { font-size: 16px; font-family: var(--serif); color: var(--text); margin-bottom: 6px; }
+  .card p { font-size: 12px; margin: 0; }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; margin: 16px 0 24px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 500px; }
+  thead tr { background: var(--surface2); border-bottom: 1px solid var(--border2); }
+  th { padding: 9px 14px; text-align: left; font-weight: 500; color: var(--text3); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; }
+  td { padding: 9px 14px; border-bottom: 1px solid var(--border); color: var(--text2); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  .yes { color: var(--accent); }
+  .no { color: var(--danger); }
+  .warn { color: var(--accent3); }
+
+  /* SLASH COMMANDS */
+  .cmd-grid { display: grid; gap: 6px; margin: 16px 0; }
+  .cmd-item {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 11px 16px;
+    align-items: start;
+  }
+  .cmd-name { font-size: 12px; color: var(--accent2); font-weight: 500; }
+  .cmd-desc { font-size: 12px; color: var(--text2); }
+
+  /* ARCH DIAGRAM */
+  .arch-diagram {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    padding: 28px;
+    margin: 20px 0;
+    font-size: 11.5px;
+    color: var(--text2);
+    line-height: 1.9;
+    max-width: 700px;
+  }
+  .arch-row { display: flex; align-items: center; gap: 12px; margin: 4px 0; }
+  .arch-box {
+    border: 1px solid var(--border2);
+    padding: 4px 12px;
+    white-space: nowrap;
+    font-size: 11px;
+  }
+  .arch-box.accent { border-color: var(--accent); color: var(--accent); }
+  .arch-box.blue { border-color: var(--accent2); color: var(--accent2); }
+  .arch-box.yellow { border-color: var(--accent3); color: var(--accent3); }
+  .arch-box.purple { border-color: var(--purple); color: var(--purple); }
+  .arch-arrow { color: var(--text3); font-size: 13px; }
+
+  /* BADGE ROW */
+  .badge-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  .badge {
+    font-size: 10px;
+    padding: 3px 8px;
+    border: 1px solid var(--border2);
+    color: var(--text3);
+    letter-spacing: 0.08em;
+  }
+  .badge.green { border-color: var(--accent); color: var(--accent); }
+  .badge.blue { border-color: var(--accent2); color: var(--accent2); }
+  .badge.yellow { border-color: var(--accent3); color: var(--accent3); }
+
+  /* FOOTER */
+  footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--border);
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 28px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  footer p { font-size: 11px; color: var(--text3); margin: 0; }
+  .footer-badge {
+    font-size: 10px;
+    color: var(--accent);
+    border: 1px solid rgba(200,245,96,0.3);
+    padding: 4px 10px;
+  }
+
+  /* REVEAL */
+  .reveal { opacity: 0; transform: translateY(14px); transition: opacity 0.5s ease, transform 0.5s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  @media (max-width: 700px) {
+    header, .toc, main, footer { padding-left: 20px; padding-right: 20px; }
+    nav ul { padding-left: 20px; }
+    .two-col, .three-col, .toc-grid { grid-template-columns: 1fr; }
+    .cmd-item { grid-template-columns: 1fr; }
+    .toc { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="label">Claude Code Playbook · v2</div>
+  <h1>Structured<br><em>AI Workflows</em></h1>
+  <p class="subtitle">Everything you need to move Claude Code from casual tool to production infrastructure. Setup, permissions, MCP, subagents, webhooks, automation, and verification — in full operational depth.</p>
+  <div class="meta-row">
+    <span class="meta-tag">Claude Code 2.x</span>
+    <span class="meta-tag">MCP Protocol</span>
+    <span class="meta-tag">CLAUDE.md</span>
+    <span class="meta-tag">Subagents</span>
+    <span class="meta-tag">Webhook Automation</span>
+    <span class="meta-tag">API Key Rotation</span>
+    <span class="meta-tag">March 2026</span>
+  </div>
+</header>
+
+<div class="toc">
+  <div class="toc-label">Contents</div>
+  <div class="toc-grid">
+    <a href="#problem" class="toc-item"><span class="toc-num">01</span>The Problem</a>
+    <a href="#install" class="toc-item"><span class="toc-num">02</span>Installation</a>
+    <a href="#claude-md" class="toc-item"><span class="toc-num">03</span>CLAUDE.md</a>
+    <a href="#permissions" class="toc-item"><span class="toc-num">04</span>Permissions</a>
+    <a href="#mcp" class="toc-item"><span class="toc-num">05</span>MCP Servers</a>
+    <a href="#slash" class="toc-item"><span class="toc-num">06</span>Slash Commands</a>
+    <a href="#sessions" class="toc-item"><span class="toc-num">07</span>Sessions</a>
+    <a href="#subagents" class="toc-item"><span class="toc-num">08</span>Subagents</a>
+    <a href="#long-tasks" class="toc-item"><span class="toc-num">09</span>Long Tasks</a>
+    <a href="#git" class="toc-item"><span class="toc-num">10</span>Git Integration</a>
+    <a href="#webhooks" class="toc-item"><span class="toc-num">11</span>Webhooks</a>
+    <a href="#api-keys" class="toc-item"><span class="toc-num">12</span>API Key Management</a>
+    <a href="#automation" class="toc-item"><span class="toc-num">13</span>Automation</a>
+    <a href="#team" class="toc-item"><span class="toc-num">14</span>Team Workflows</a>
+    <a href="#verification" class="toc-item"><span class="toc-num">15</span>Verification</a>
+  </div>
+</div>
+
+<nav>
+  <ul>
+    <li><a href="#problem">Problem</a></li>
+    <li><a href="#install">Install</a></li>
+    <li><a href="#claude-md">CLAUDE.md</a></li>
+    <li><a href="#permissions">Permissions</a></li>
+    <li><a href="#mcp">MCP</a></li>
+    <li><a href="#slash">Slash Cmds</a></li>
+    <li><a href="#sessions">Sessions</a></li>
+    <li><a href="#subagents">Subagents</a></li>
+    <li><a href="#long-tasks">Long Tasks</a></li>
+    <li><a href="#git">Git</a></li>
+    <li><a href="#webhooks">Webhooks</a></li>
+    <li><a href="#api-keys">API Keys</a></li>
+    <li><a href="#automation">Automation</a></li>
+    <li><a href="#team">Team</a></li>
+    <li><a href="#verification">Verification</a></li>
+  </ul>
+</nav>
+
+<main>
+
+<!-- 01 PROBLEM -->
+<section id="problem" class="reveal">
+  <div class="section-num">01 / The Problem</div>
+  <h2>Why most Claude Code setups fail</h2>
+  <p class="section-intro">The default installation works. The default workflow does not. The gap between "it runs" and "it's reliable" is entirely configuration and discipline.</p>
+
+  <div class="three-col">
+    <div class="card">
+      <div class="card-label">Symptom</div>
+      <div class="card-title">Inconsistent outputs</div>
+      <p>Same prompt, different results across sessions. No persistent context, no session rules, no output constraints.</p>
+    </div>
+    <div class="card">
+      <div class="card-label">Symptom</div>
+      <div class="card-title">Context confusion</div>
+      <p>Claude modifies files outside scope, loses thread mid-task, or contradicts earlier decisions. No CLAUDE.md, no guardrails.</p>
+    </div>
+    <div class="card">
+      <div class="card-label">Symptom</div>
+      <div class="card-title">Low trust in automation</div>
+      <p>Automated tasks produce outputs nobody verifies. No self-check loop, no verification protocol, no diff review.</p>
+    </div>
+  </div>
+
+  <div class="callout danger">
+    <div class="callout-title">Root cause</div>
+    <p>Claude Code is infrastructure-grade software being used like a chatbot. This guide reverses that. Every section treats Claude Code as a system component: configured, scoped, observed, and verified.</p>
+  </div>
+
+  <h3>What This Playbook Changes</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Before</th><th>After</th></tr></thead>
+      <tbody>
+        <tr><td>Random session starts</td><td>Structured CLAUDE.md context injection</td></tr>
+        <tr><td>No permission controls</td><td>Scoped tool permissions per environment</td></tr>
+        <tr><td>Manual repeated work</td><td>Scheduled automation via print mode</td></tr>
+        <tr><td>Single-threaded sessions</td><td>Parallel subagents via worktrees</td></tr>
+        <tr><td>No recovery plan</td><td>Checkpoint-based long-task handling</td></tr>
+        <tr><td>Keys in config files</td><td>Rotated secrets via env + vault</td></tr>
+        <tr><td>No team consistency</td><td>Shared .mcp.json + local overrides</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 02 INSTALL -->
+<section id="install" class="reveal">
+  <div class="section-num">02 / Installation</div>
+  <h2>Setup from scratch, correctly</h2>
+  <p class="section-intro">A clean install takes five minutes. Doing it wrong costs hours later. Follow this order precisely.</p>
+
+  <h3>Prerequisites</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash</span><span class="code-label">System check</span></div>
+    <pre><code><span class="cm"># Node.js 18+ required. 22 LTS recommended.</span>
+node -v       <span class="cm"># must be v18.0.0 or higher</span>
+npm -v        <span class="cm"># must be 8+</span>
+git --version <span class="cm"># any recent version</span>
+
+<span class="cm"># If Node is below 18, update via nvm:</span>
+nvm install 22
+nvm use 22
+nvm alias default 22</code></pre>
+  </div>
+
+  <div class="callout danger">
+    <div class="callout-title">90% of MCP errors</div>
+    <p>Trace back to Node.js below v18. Check this before debugging anything else.</p>
+  </div>
+
+  <h3>Installation</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash</span><span class="code-label">Global install</span></div>
+    <pre><code>npm install -g @anthropic-ai/claude-code
+
+<span class="cm"># Verify</span>
+claude --version
+
+<span class="cm"># Run doctor to check environment health</span>
+claude doctor</code></pre>
+  </div>
+
+  <h3>Auth: API Key vs Subscription</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Method</th><th>Who</th><th>Setup</th><th>Cost model</th></tr></thead>
+      <tbody>
+        <tr><td>Claude Pro/Max</td><td>Individual users</td><td>Login via <code>claude</code> command</td><td>Flat subscription</td></tr>
+        <tr><td>Anthropic API key</td><td>Builders, teams, automation</td><td>Env var <code>ANTHROPIC_API_KEY</code></td><td>Per-token usage</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash</span><span class="code-label">API key setup — three patterns</span></div>
+    <pre><code><span class="cm"># Pattern 1: Shell session (temporary)</span>
+export ANTHROPIC_API_KEY="sk-ant-api03-..."
+
+<span class="cm"># Pattern 2: Shell profile (persistent)</span>
+echo 'export ANTHROPIC_API_KEY="sk-ant-api03-..."' >> ~/.bashrc
+source ~/.bashrc
+
+<span class="cm"># Pattern 3: .env file (project-scoped, never committed)</span>
+echo 'ANTHROPIC_API_KEY=sk-ant-api03-...' > .env
+echo '.env' >> .gitignore
+
+<span class="cm"># Load .env manually or via dotenv</span>
+set -a && source .env && set +a</code></pre>
+  </div>
+
+  <h3>Remote / Server Installation</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash</span><span class="code-label">Headless server setup</span></div>
+    <pre><code><span class="cm"># Install on remote server without browser auth</span>
+npm install -g @anthropic-ai/claude-code
+
+<span class="cm"># Pass API key via environment (never interactively)</span>
+export ANTHROPIC_API_KEY="sk-ant-api03-..."
+
+<span class="cm"># Run non-interactively (print mode)</span>
+claude -p "describe the project structure" --add-dir /path/to/project
+
+<span class="cm"># Pipe output to file</span>
+claude -p "generate daily report" > /var/reports/$(date +%Y%m%d).md</code></pre>
+  </div>
+</section>
+
+<!-- 03 CLAUDE.MD -->
+<section id="claude-md" class="reveal">
+  <div class="section-num">03 / CLAUDE.md</div>
+  <h2>The file that replaces prompting</h2>
+  <p class="section-intro">CLAUDE.md is your persistent context injection. It loads automatically at session start. Every project should have one. Every team should version it. Without it, every session starts blind.</p>
+
+  <h3>Load Order & Scope Hierarchy</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">text</span><span class="code-label">Resolution order (last wins)</span></div>
+    <pre><code>~/.claude/CLAUDE.md          <span class="cm"># 1. Global: all projects, all sessions</span>
+./CLAUDE.md                  <span class="cm"># 2. Project root: tracked in repo</span>
+./src/CLAUDE.md              <span class="cm"># 3. Subdirectory: module-specific overrides</span>
+./src/api/CLAUDE.md          <span class="cm"># 4. Nested: highest specificity</span></code></pre>
+  </div>
+
+  <div class="callout">
+    <div class="callout-title">Subdirectory scoping</div>
+    <p>Place additional CLAUDE.md files in high-risk subdirectories (e.g. <code>/db</code>, <code>/payments</code>) with explicit restrictions. Claude reads all of them. Specificity overrides generality.</p>
+  </div>
+
+  <h3>Global CLAUDE.md — ~/.claude/CLAUDE.md</h3>
+  <p>Your baseline identity, output preferences, and cross-project rules. This applies everywhere.</p>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">markdown</span><span class="code-label">~/.claude/CLAUDE.md</span></div>
+    <pre><code><span class="cm"># Global Claude Config
+# Applies to all sessions on this machine</span>
+
+## Identity
+You are a senior engineer assistant.
+Be direct. No filler. No apologies. No unsolicited opinions.
+
+## Output Defaults
+- Always use conventional commits: feat|fix|docs|refactor|chore|test
+- Default to TypeScript over JavaScript
+- Prefer explicit over implicit
+- Write tests before implementation unless told otherwise
+
+## Forbidden Global Actions
+- Never run: npm publish, git push --force, rm -rf
+- Never modify .env files
+- Never expose or log API keys or secrets
+- Never commit to main directly
+
+## Verification Default
+After every task, confirm:
+1. Tests pass (run them if able)
+2. No files modified outside stated scope
+3. Output matches the stated goal</code></pre>
+  </div>
+
+  <h3>Project CLAUDE.md — ./CLAUDE.md</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">markdown</span><span class="code-label">./CLAUDE.md</span></div>
+    <pre><code><span class="cm"># Project: [Name]
+# Stack: Node.js 22 / PostgreSQL / GitHub Actions
+# Updated: 2026-03-18</span>
+
+## Project Context
+This is a [brief description].
+Primary maintainer: [name]
+Deployment: [platform]
+Staging URL: [url]
+Production URL: [url]
+
+## File Permissions
+- READ: ./src, ./docs, ./tests, ./scripts
+- WRITE: ./src, ./tests only
+- ASK BEFORE TOUCHING: ./config, ./migrations
+- FORBIDDEN: .env, secrets/, config/prod/, .github/workflows/
+
+## Stack Rules
+- Use Prisma for all DB operations, never raw SQL in src/
+- API routes live in src/routes/ — never create routes elsewhere
+- All new features require a test in tests/
+
+## MCP Tools Available
+- GitHub MCP: PR management, issue ops
+- PostgreSQL MCP: read-only on prod, read+write on dev
+
+## Environment
+- Dev DB: postgresql://localhost:5432/dev
+- Never run migrations against prod without explicit instruction
+
+## Naming Conventions
+- Files: kebab-case
+- Components: PascalCase
+- Functions: camelCase
+- Constants: UPPER_SNAKE_CASE</code></pre>
+  </div>
+
+  <h3>High-Risk Subdirectory CLAUDE.md</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">markdown</span><span class="code-label">./src/payments/CLAUDE.md</span></div>
+    <pre><code><span class="cm"># Payments Module — HIGH RISK ZONE</span>
+
+## Restrictions
+- Never modify stripe webhook handler without explicit instruction
+- Never change charge amounts, currency, or decimal handling
+- All changes require a test demonstrating correct behaviour
+- Run existing test suite after every change: npm test -- payments
+
+## Confirmation Required
+Before modifying any file in this directory, state:
+1. Which file you will modify
+2. What the change is
+3. Why it is necessary
+
+Wait for confirmation before proceeding.</code></pre>
+  </div>
+</section>
+
+<!-- 04 PERMISSIONS -->
+<section id="permissions" class="reveal">
+  <div class="section-num">04 / Permissions</div>
+  <h2>Safe permission management</h2>
+  <p class="section-intro">Claude Code requests tool approval before each action. Auto-approval speeds up workflows but trades safety for speed. Only grant it where you fully trust the output path.</p>
+
+  <h3>The Three Scopes</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Scope</th><th>Config Location</th><th>Visibility</th><th>Best For</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code>local</code></td>
+          <td><code>~/.claude.json</code></td>
+          <td>Only you, current project</td>
+          <td>Personal tokens, dev overrides</td>
+        </tr>
+        <tr>
+          <td><code>user</code></td>
+          <td><code>~/.claude.json</code></td>
+          <td>Only you, all projects</td>
+          <td>Universal tools (search, filesystem)</td>
+        </tr>
+        <tr>
+          <td><code>project</code></td>
+          <td><code>.mcp.json</code> in repo</td>
+          <td>Entire team (committed)</td>
+          <td>Shared server configs (no secrets)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Permission Configuration Pattern</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash</span><span class="code-label">Scoped MCP additions</span></div>
+    <pre><code><span class="cm"># Project-scoped (shared via .mcp.json)</span>
+claude mcp add github <span class="fl">--scope project</span> \
+  -e GITHUB_TOKEN \
+  -- npx -y @modelcontextprotocol/server-github
+
+<span class="cm"># User-scoped (your machine, all projects)</span>
+claude mcp add brave-search <span class="fl">--scope user</span> \
+  -- npx -y @anthropic/mcp-server-brave-search
+
+<span class="cm"># Local-scoped (current project, not committed)</span>
+claude mcp add prod-db <span class="fl">--scope local</span> \
+  -e DATABASE_URL_PROD \
+  -- npx -y @modelcontextprotocol/server-postgres</code></pre>
+  </div>
+
+  <h3>What to Auto-Approve vs Always Confirm</h3>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-label" style="color:var(--accent)">Safe to auto-approve</div>
+      <ul style="margin-top:8px;font-size:12px;">
+        <li>File reads in project scope</li>
+        <li>Running tests</li>
+        <li>Git status / git diff</li>
+        <li>Read-only DB queries</li>
+        <li>Web search</li>
+        <li>Lint / type-check</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-label" style="color:var(--danger)">Always confirm manually</div>
+      <ul style="margin-top:8px;font-size:12px;">
+        <li><code>npm publish</code></li>
+        <li><code>git push</code> to main</li>
+        <li><code>git push --force</code> anywhere</li>
+        <li>DB writes to production</li>
+        <li>File deletions</li>
+        <li>Environment variable changes</li>
+        <li>Deployment commands</li>
+        <li><code>rm -rf</code> anything</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Enterprise: Managed MCP Allowlist</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">json</span><span class="code-label">managed-mcp.json — deploy to system-wide directory</span></div>
+    <pre><code>{
+  <span class="ky">"allowedServers"</span>: [<span class="vl">"github"</span>, <span class="vl">"postgres-readonly"</span>, <span class="vl">"brave-search"</span>],
+  <span class="ky">"deniedServers"</span>: [<span class="vl">"prod-db-write"</span>],
+  <span class="ky">"mcpServers"</span>: {
+    <span class="ky">"postgres-readonly"</span>: {
+      <span class="ky">"command"</span>: <span class="vl">"npx"</span>,
+      <span class="ky">"args"</span>: [<span class="vl">"-y"</span>, <span class="vl">"@modelcontextprotocol/server-postgres"</span>],
+      <span class="ky">"env"</span>: { <span class="ky">"DATABASE_URL"</span>: <span class="vl">"${PROD_DB_READONLY_URL}"</span> }
+    }
+  }
+}</code></pre>
+  </div>
+</section>
+
+<!-- 05 MCP -->
+<section id="mcp" class="reveal">
+  <div class="section-num">05 / MCP Servers</div>
+  <h2>Connecting Claude to your stack</h2>
+  <p class="section-intro">MCP (Model Context Protocol) is an open standard by Anthropic. It lets Claude Code connect to external tools, databases, and APIs through a unified protocol. Three transports: <code>stdio</code> (local), <code>HTTP</code> (remote, recommended), <code>SSE</code> (deprecated).</p>
+
+  <h3>Transport Types Compared</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Transport</th><th>Where</th><th>Status</th><th>Use</th></tr></thead>
+      <tbody>
+        <tr><td><code>stdio</code></td><td>Local process</td><td class="yes">Current</td><td>Local tools, filesystem, DB on same machine</td></tr>
+        <tr><td><code>HTTP</code></td><td>Remote server</td><td class="yes">Recommended</td><td>Cloud APIs, hosted services, remote DBs</td></tr>
+        <tr><td><code>SSE</code></td><td>Remote server</td><td class="warn">Deprecated</td><td>Legacy only — migrate to HTTP</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Core Server Setup</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash</span><span class="code-label">Essential MCP additions</span></div>
+    <pre><code><span class="cm"># GitHub — PRs, issues, branches, CI triggers</span>
+claude mcp add-json github \
+  '{"type":"http","url":"https://api.githubcopilot.com/mcp","headers":{"Authorization":"Bearer <span class="vl">YOUR_PAT</span>"}}'
+
+<span class="cm"># PostgreSQL — direct DB access</span>
+claude mcp add postgres -e DATABASE_URL \
+  -- npx -y @modelcontextprotocol/server-postgres
+
+<span class="cm"># Playwright — browser automation, E2E</span>
+claude mcp add playwright \
+  -- npx -y @playwright/mcp@latest
+
+<span class="cm"># Sequential Thinking — structured reasoning for complex tasks</span>
+claude mcp add thinking \
+  -- npx -y @modelcontextprotocol/server-sequential-thinking
+
+<span class="cm"># Context7 — up-to-date library documentation</span>
+claude mcp add context7 \
+  -- npx -y @upstash/context7-mcp@latest
+
+<span class="cm"># Sentry — production error monitoring</span>
+claude mcp add sentry -e SENTRY_AUTH_TOKEN \
+  -- npx -y @sentry/mcp-server</code></pre>
+  </div>
+
+  <h3>Direct Config Edit (Preferred for Complex Setups)</h3>
+  <p>The CLI wizard forces one-shot entry. Editing <code>~/.claude.json</code> directly gives full control with no restarts required between edits.</p>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">json</span><span class="code-label">~/.claude.json</span></div>
+    <pre><code>{
+  <span class="ky">"mcpServers"</span>: {
+    <span class="ky">"github"</span>: {
+      <span class="ky">"type"</span>: <span class="vl">"stdio"</span>,
+      <span class="ky">"command"</span>: <span class="vl">"npx"</span>,
+      <span class="ky">"args"</span>: [<span class="vl">"-y"</span>, <span class="vl">"@modelcontextprotocol/server-github"</span>],
+      <span class="ky">"env"</span>: { <span class="ky">"GITHUB_PERSONAL_ACCESS_TOKEN"</span>: <span class="vl">"${GITHUB_TOKEN}"</span> }
+    },
+    <span class="ky">"postgres-dev"</span>: {
+      <span class="ky">"type"</span>: <span class="vl">"stdio"</span>,
+      <span class="ky">"command"</span>: <span class="vl">"npx"</span>,
+      <span class="ky">"args"</span>: [<span class="vl">"-y"</span>, <span class="vl">"@modelcontextprotocol/server-postgres"</span>],
+      <span class="ky">"env"</span>: { <span class="ky">"DATABASE_URL"</span>: <span class="vl">"${DEV_DATABASE_URL}"</span> }
+    },
+    <span class="ky">"thinking"</span>: {
+      <span class="ky">"type"</span>: <span class="vl">"stdio"</span>,
+      <span class="ky">"command"</span>: <span class="vl">"npx"</span>,
+      <span class="ky">"args"</span>: [<span class="vl">"-y"</span>, <span class="vl">"@modelcontextprotocol/server-sequential-thinking"</span>]
+    }
+  }
+}</code></pre>
+  </div>
+
+  <h3>Timeout & Output Tuning</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash</span><span class="code-label">Environment overrides</span></div>
+    <pre><code><span class="cm"># Increase server startup timeout (ms)</span>
+MCP_TIMEOUT=15000 claude
+
+<span class="cm"># Allow larger tool output (tokens)</span>
+MAX_MCP_OUTPUT_TOKENS=50000 claude
+
+<span class="cm"># Combine for heavy workloads</span>
+MCP_TIMEOUT=20000 MAX_MCP_OUTPUT_TOKENS=100000 claude -p "analyse full codebase"</code></pre>
+  </div>
+
+  <h3>In-Session Verification</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash</span><span class="code-label">Always run at session start</span></div>
+    <pre><code>/mcp
+
+<span class="cm"># Expected output:</span>
+<span class="cm"># MCP Server Status</span>
+<span class="cm"># • github: connected (stdio)</span>
+<span class="cm"># • postgres-dev: connected (stdio)</span>
+<span class="cm"># • thinking: connected (stdio)</span>
+<span class="cm">#</span>
+<span class="cm"># If a server shows "disconnected", restart Claude Code.</span>
+<span class="cm"># MCP server changes require a full restart to apply.</span></code></pre>
+  </div>
+</section>
+
+<!-- 06 SLASH COMMANDS -->
+<section id="slash" class="reveal">
+  <div class="section-num">06 / Slash Commands</div>
+  <h2>Session control reference</h2>
+  <p class="section-intro">Slash commands are your session management interface. Know them. Use them proactively — don't wait for context to degrade.</p>
+
+  <div class="cmd-grid">
+    <div class="cmd-item"><div class="cmd-name">/help</div><div class="cmd-desc">Available commands and current session state. Run at start of any unfamiliar session.</div></div>
+    <div class="cmd-item"><div class="cmd-name">/mcp</div><div class="cmd-desc">List all MCP servers, status, and exposed tools. Verify before starting any MCP-dependent task.</div></div>
+    <div class="cmd-item"><div class="cmd-name">/clear</div><div class="cmd-desc">Wipe context window completely. Use between unrelated tasks to prevent context bleed.</div></div>
+    <div class="cmd-item"><div class="cmd-name">/compact</div><div class="cmd-desc">Summarize + compress conversation to free tokens. Prefer this over /clear when continuity matters.</div></div>
+    <div class="cmd-item"><div class="cmd-name">/cost</div><div class="cmd-desc">Current session token usage and estimated cost. Check before long tasks; check again after.</div></div>
+    <div class="cmd-item"><div class="cmd-name">/status</div><div class="cmd-desc">Working directory, active permissions, loaded CLAUDE.md files, model in use.</div></div>
+    <div class="cmd-item"><div class="cmd-name">/doctor</div><div class="cmd-desc">Full environment health check: Node version, API connectivity, MCP config validity, update status.</div></div>
+    <div class="cmd-item"><div class="cmd-name">/add-dir [path]</div><div class="cmd-desc">Expand workspace to additional directory mid-session without restart. Works across repos.</div></div>
+    <div class="cmd-item"><div class="cmd-name">/model [name]</div><div class="cmd-desc">Switch model mid-session. Use claude-opus-4-5 for complex reasoning, sonnet for speed.</div></div>
+    <div class="cmd-item"><div class="cmd-name">/review</div><div class="cmd-desc">Ask Claude to review its own last output critically before you accept it.</div></div>
+  </div>
+
+  <h3>When to Use Each</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Situation</th><th>Command</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Start of any session</td><td><code>/status</code> then <code>/mcp</code></td><td>Confirm environment before trusting any output</td></tr>
+        <tr><td>Switching topics</td><td><code>/clear</code> or <code>/compact</code></td><td>Prevent context from prior task bleeding into new one</td></tr>
+        <tr><td>Long session (~60+ turns)</td><td><code>/compact</code></td><td>Free tokens before context window degrades quality</td></tr>
+        <tr><td>Unexpected behaviour</td><td><code>/status</code></td><td>Check which CLAUDE.md loaded and what permissions are active</td></tr>
+        <tr><td>After install or update</td><td><code>/doctor</code></td><td>Verify environment is healthy end-to-end</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 07 SESSIONS -->
+<section id="sessions" class="reveal">
+  <div class="section-num">07 / Sessions</div>
+  <h2>Running sessions with discipline</h2>
+  <p class="section-intro">Claude Code has no memory between sessions. Every context window starts from zero. Treat sessions like stateless function calls: provide complete context, define constraints, expect deterministic output.</p>
+
+  <h3>The Session Discipline Model</h3>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num"></div>
+      <div class="step-content"><h4>One task per session</h4><p>Never mix unrelated concerns. Separate feature work, debugging, analysis, and reporting into distinct invocations. Mixing breeds context pollution.</p></div>
+    </div>
+    <div class="step">
+      <div class="step-num"></div>
+      <div class="step-content"><h4>State goal + constraints in message one</h4><p>First message: task, scope, output format, forbidden actions. Not "help me with the project" — "Add a rate limiter to src/routes/api.ts. Do not touch any other files. Output: modified file + test."</p></div>
+    </div>
+    <div class="step">
+      <div class="step-num"></div>
+      <div class="step-content"><h4>Use /compact proactively</h4><p>Don't wait for context to degrade. Run /compact before starting a new sub-task within a long session.</p></div>
+    </div>
+    <div class="step">
+      <div class="step-num"></div>
+      <div class="step-content"><h4>End with explicit confirmation</h4><p>Final message every session: "Confirm: task complete, tests pass, no unintended changes." Require a direct answer before closing.</p></div>
+    </div>
+  </div>
+
+  <h3>Print Mode — Scriptable, Non-Interactive</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash</span><span class="code-label">-p flag patterns</span></div>
+    <pre><code><span class="cm"># Basic print mode</span>
+claude -p "describe the project structure"
+
+<span class="cm"># With additional directory context</span>
+claude -p "review all route handlers for missing auth" \
+  --add-dir ./src/routes
+
+<span class="cm"># Pipe into file</span>
+claude -p "generate changelog from git log" > CHANGELOG.md
+
+<span class="cm"># Chain with other tools</span>
+claude -p "list all TODO comments in the codebase" | grep -i "security" | sort</code></pre>
+  </div>
+</section>
+
+<!-- 08 SUBAGENTS -->
+<section id="subagents" class="reveal">
+  <div class="section-num">08 / Subagents</div>
+  <h2>Orchestrating multiple Claude instances</h2>
+  <p class="section-intro">Claude Code supports spawning subagents — parallel or sequential Claude instances each handling a scoped sub-task. This is the most powerful pattern in the playbook, and the most misunderstood.</p>
+
+  <h3>Architecture: Orchestrator → Subagents</h3>
+  <div class="arch-diagram">
+    <div class="arch-row">
+      <div class="arch-box accent">Orchestrator Session</div>
+      <div class="arch-arrow">──── defines tasks ────▶</div>
+      <div class="arch-box blue">Task Decomposition</div>
+    </div>
+    <div style="margin: 12px 0 12px 20px; color: var(--text3); font-size: 11px;">↓ spawns</div>
+    <div class="arch-row" style="gap:8px;">
+      <div class="arch-box yellow">Agent A<br><span style="font-size:10px;color:var(--text3)">Feature Auth</span></div>
+      <div class="arch-arrow">│</div>
+      <div class="arch-box yellow">Agent B<br><span style="font-size:10px;color:var(--text3)">Feature API</span></div>
+      <div class="arch-arrow">│</div>
+      <div class="arch-box yellow">Agent C<br><span style="font-size:10px;color:var(--text3)">Write Tests</span></div>
+    </div>
+    <div style="margin: 12px 0 12px 20px; color: var(--text3); font-size: 11px;">↓ outputs collected by orchestrator</div>
+    <div class="arch-row">
+      <div class="arch-box purple">Review + Merge Gate</div>
+      <div class="arch-arrow">──▶</div>
+      <div class="arch-box accent">Final Output</div>
+    </div>
+  </div>
+
+  <h3>Parallel Agents via Git Worktrees</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash</span><span class="code-label">Parallel agent setup</span></div>
+    <pre><code><span class="cm"># Create isolated worktrees (each gets its own branch + working directory)</span>
+git worktree add ../agent-auth   -b feat/auth
+git worktree add ../agent-api    -b feat/api
+git worktree add ../agent-tests  -b feat/tests
+
+<span class="cm"># Run Claude in each directory independently (parallel terminals)</span>
+cd ../agent-auth  && claude -p "Implement JWT authentication in src/middleware/auth.ts"
+cd ../agent-api   && claude -p "Build POST /api/users endpoint in src/routes/users.ts"
+cd ../agent-tests && claude -p "Write integration tests for auth middleware"
+
+<span class="cm"># After agents complete, review and merge</span>
+git worktree list
+git diff feat/auth main
+git merge feat/auth --no-ff -m "feat(auth): JWT middleware"
+
+<span class="cm"># Clean up worktrees</span>
+git worktree remove ../agent-auth
+git worktree prune</code></pre>
+  </div>
+
+  <h3>Sequential Subagent Pattern</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash</span><span class="code-label">Pipeline: Research → Draft → Review</span></div>
+    <pre><code>#!/bin/bash
+<span class="cm"># sequential-pipeline.sh</span>
+
+<span class="cm"># Stage 1: Research / gather context</span>
+CONTEXT=$(claude -p "
+  Analyse the codebase in ./src.
+  Identify: authentication gaps, missing input validation, error handling issues.
+  Output: JSON array of findings with severity and file path.
+")
+
+<span class="cm"># Stage 2: Implement fixes using Stage 1 output</span>
+CHANGES=$(claude -p "
+  Given these findings: $CONTEXT
+  Implement fixes for all HIGH severity issues.
+  Output: list of files modified and what changed.
+")
+
+<span class="cm"># Stage 3: Verify</span>
+REVIEW=$(claude -p "
+  Review these changes: $CHANGES
+  Confirm each fix is correct and complete.
+  Run the test suite if possible.
+  Output: PASS or FAIL with reasoning.
+")
+
+echo "$REVIEW"</code></pre>
+  </div>
+
+  <h3>Subagent Rules</h3>
+  <div class="callout">
+    <div class="callout-title">Key constraints</div>
+    <p>Subagents have no shared memory. Pass all context explicitly via environment variables or piped output. Each agent needs its own CLAUDE.md scope. Never assume an agent knows what another agent did.</p>
+  </div>
+
+  <div class="callout purple">
+    <div class="callout-title">When NOT to use subagents</div>
+    <p>Tasks with shared state, tasks requiring real-time coordination, tasks where order of operations is tightly coupled. Subagents work best on parallel, independent subtasks with clear handoff points.</p>
+  </div>
+</section>
+
+<!-- 09 LONG TASKS -->
+<section id="long-tasks" class="reveal">
+  <div class="section-num">09 / Long Tasks</div>
+  <h2>Handling long-running tasks without failure</h2>
+  <p class="section-intro">Long tasks fail silently. Context degrades, output quality drops, Claude starts making assumptions. The solution is checkpointing, staged execution, and explicit verification gates.</p>
+
+  <h3>The Three Failure Modes</h3>
+  <div class="three-col">
+    <div class="card">
+      <div class="card-label" style="color:var(--danger)">Context window exhaustion</div>
+      <p>Claude loses early context as the window fills. Outputs reference wrong files, repeat work, or contradict earlier decisions.</p>
+      <p style="color:var(--accent);font-size:11px;margin-top:8px;">Fix: /compact at 60% window. Break into stages.</p>
+    </div>
+    <div class="card">
+      <div class="card-label" style="color:var(--danger)">Scope creep</div>
+      <p>Claude modifies files outside original scope because it "found something while looking." No boundary was set.</p>
+      <p style="color:var(--accent);font-size:11px;margin-top:8px;">Fix: Explicit FORBIDDEN list in first message and CLAUDE.md.</p>
+    </div>
+    <div class="card">
+      <div class="card-label" style="color:var(--danger)">Silent partial completion</div>
+      <p>Claude reports completion but only finished 70% of the task. No verification step catches it.</p>
+      <p style="color:var(--accent);font-size:11px;margin-top:8px;">Fix: Define completion criteria upfront. Require explicit checklist confirmation.</p>
+    </div>
+  </div>
+
+  <h3>Staged Execution Pattern</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash</span><span class="code-label">Checkpoint-based long task</span></div>
+    <pre><code>#!/bin/bash
+<span class="cm"># long-task-staged.sh
+# Pattern: checkpoint after each stage, gate on success before proceeding</span>
+
+TASK="Refactor authentication module to use JWT"
+LOG="./task-log-$(date +%Y%m%d-%H%M%S).md"
+
+echo "# Task: $TASK" > "$LOG"
+echo "## Started: $(date)" >> "$LOG"
+
+<span class="cm"># Stage 1: Audit</span>
+echo "### Stage 1: Audit" >> "$LOG"
+AUDIT=$(claude -p "
+  TASK: $TASK — Stage 1 of 4: Audit only.
+  List every file that touches auth logic.
+  Output: JSON array {file, role, risk_level}
+  Do NOT modify anything.
+")
+echo "$AUDIT" >> "$LOG"
+
+<span class="cm"># Human gate (or automated check)</span>
+echo "Stage 1 complete. Review $LOG then press ENTER to continue."
+read
+
+<span class="cm"># Stage 2: Implement</span>
+echo "### Stage 2: Implementation" >> "$LOG"
+IMPL=$(claude -p "
+  Given audit: $AUDIT
+  Implement JWT in: src/middleware/auth.ts only.
+  Do not touch any other file.
+  Output: the full modified file content.
+")
+echo "$IMPL" >> "$LOG"
+
+<span class="cm"># Stage 3: Tests</span>
+echo "### Stage 3: Tests" >> "$LOG"
+TESTS=$(claude -p "
+  For this implementation: $IMPL
+  Write tests in: tests/middleware/auth.test.ts
+  Cover: valid token, expired token, missing token, malformed token.
+")
+echo "$TESTS" >> "$LOG"
+
+<span class="cm"># Stage 4: Verification</span>
+echo "### Stage 4: Verification" >> "$LOG"
+VERIFY=$(claude -p "
+  Review stages: $AUDIT / $IMPL / $TESTS
+  Confirm: implementation is complete, tests cover audit findings, no files outside scope were touched.
+  Output: PASS or FAIL with specific reasoning for each stage.
+")
+echo "$VERIFY" >> "$LOG"
+echo "## Completed: $(date)" >> "$LOG"
+
+echo "Done. Full log: $LOG"</code></pre>
+  </div>
+
+  <h3>Context Management During Long Tasks</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">text</span><span class="code-label">In-session — when to intervene</span></div>
+    <pre><code>Check /cost every 20–30 turns.
+  Under 40% context used   → continue normally
+  40–70% context used      → run /compact, continue
+  Over 70% context used    → /compact, consider splitting to new session
+  Outputs becoming vague   → immediate /compact or new session, re-inject context</code></pre>
+  </div>
+
+  <h3>Recovery: What to Do When a Long Task Fails</h3>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num"></div>
+      <div class="step-content"><h4>Run git status immediately</h4><p>See what was actually modified. This is ground truth — ignore what Claude claims it did.</p></div>
+    </div>
+    <div class="step">
+      <div class="step-num"></div>
+      <div class="step-content"><h4>Stash or reset unexpected changes</h4><p><code>git stash</code> to save state. <code>git checkout -- [file]</code> to revert specific files. <code>git reset --hard HEAD</code> as last resort.</p></div>
+    </div>
+    <div class="step">
+      <div class="step-num"></div>
+      <div class="step-content"><h4>Start fresh session with explicit context</h4><p>New session. Paste the task log summary. Specify exactly where Stage N succeeded and where it failed. Don't assume Claude knows.</p></div>
+    </div>
+    <div class="step">
+      <div class="step-num"></div>
+      <div class="step-content"><h4>Add the failure mode to CLAUDE.md</h4><p>Document what went wrong. Add a rule to prevent it. Each failure improves the config.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 GIT -->
+<section id="git" class="reveal">
+  <div class="section-num">10 / Git Integration</div>
+  <h2>Git best practices with Claude Code</h2>
+  <p class="section-intro">Claude Code is a collaborator on your branch, not the owner of your history. You own the commit, the message, and the merge decision. Claude generates the code.</p>
+
+  <h3>The Non-Negotiable Rules</h3>
+  <div class="callout danger">
+    <div class="callout-title">Hard rules</div>
+    <p>Never allow Claude to push directly to main. Never allow force-push to shared branches. Always review diffs before committing. Claude's git log is your audit trail — make it readable.</p>
+  </div>
+
+  <h3>Safe Git Workflow</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash</span><span class="code-label">Standard branch workflow</span></div>
+    <pre><code><span class="cm"># Always start on a feature branch</span>
+git checkout -b feat/description-$(date +%Y%m%d)
+
+<span class="cm"># Before Claude session: snapshot state</span>
+git stash  <span class="cm"># if needed</span>
+git status <span class="cm"># must be clean before starting</span>
+
+<span class="cm"># After Claude session: review everything</span>
+git diff           <span class="cm"># unstaged changes</span>
+git diff --staged  <span class="cm"># staged changes</span>
+git status         <span class="cm"># full picture</span>
+
+<span class="cm"># Commit with conventional format</span>
+git add -p  <span class="cm"># interactive staging — never git add .</span>
+git commit -m "feat(auth): add JWT validation middleware"
+
+<span class="cm"># Push to remote branch (never main directly)</span>
+git push origin feat/description-$(date +%Y%m%d)
+
+<span class="cm"># Open PR for review</span>
+gh pr create --title "feat(auth): JWT middleware" \
+  --body "Claude-assisted implementation. Review: [specific areas to check]"</code></pre>
+  </div>
+
+  <h3>Commit Message Discipline</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">text</span><span class="code-label">Conventional commits format</span></div>
+    <pre><code>feat(scope): short description     <span class="cm"># new feature</span>
+fix(scope): short description      <span class="cm"># bug fix</span>
+refactor(scope): short description <span class="cm"># no behaviour change</span>
+test(scope): short description     <span class="cm"># tests only</span>
+docs(scope): short description     <span class="cm"># documentation</span>
+chore(scope): short description    <span class="cm"># build, deps, config</span>
+
+<span class="cm"># Breaking change:</span>
+feat(api)!: change response format
+
+<span class="cm"># With body (when context matters):</span>
+feat(auth): add JWT validation middleware
+
+Validates Bearer tokens on all protected routes.
+Token expiry handled with 401 + error code.
+Does not affect public routes (/health, /docs).
+
+Closes #42</code></pre>
+  </div>
+
+  <h3>.gitignore Additions</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">text</span><span class="code-label">.gitignore</span></div>
+    <pre><code>.env
+.env.*
+*.local
+.claude.json          <span class="cm"># personal MCP configs + tokens</span>
+.claude/              <span class="cm"># local Claude session data</span>
+task-log-*.md         <span class="cm"># generated task logs</span>
+reports/              <span class="cm"># generated reports</span></code></pre>
+  </div>
+
+  <h3>What to Commit (Team Shared)</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">text</span><span class="code-label">Commit these</span></div>
+    <pre><code>CLAUDE.md             <span class="cm"># project rules — everyone gets them</span>
+.mcp.json             <span class="cm"># shared MCP server configs (no secrets)</span>
+src/payments/CLAUDE.md <span class="cm"># module-level rules</span></code></pre>
+  </div>
+</section>
+
+<!-- 11 WEBHOOKS -->
+<section id="webhooks" class="reveal">
+  <div class="section-num">11 / Webhook-Driven Automation</div>
+  <h2>Claude Code triggered by events</h2>
+  <p class="section-intro">Rather than running Claude on a schedule or manually, webhook-driven automation lets Claude react to real-world events: a GitHub push, a failed deployment, a new support ticket, a TradingView alert, a form submission. This is where Claude Code becomes reactive infrastructure.</p>
+
+  <h3>The Pattern</h3>
+  <div class="arch-diagram">
+    <div class="arch-row">
+      <div class="arch-box accent">Event Source</div>
+      <div class="arch-arrow">── HTTP POST ──▶</div>
+      <div class="arch-box blue">Webhook Receiver</div>
+      <div class="arch-arrow">── trigger ──▶</div>
+      <div class="arch-box yellow">Claude -p "..."</div>
+    </div>
+    <div style="margin:10px 0 10px 0;color:var(--text3);font-size:11px;text-align:center;">↓ output</div>
+    <div class="arch-row">
+      <div class="arch-box purple">Response Action</div>
+      <div class="arch-arrow">← routes to ←</div>
+      <div class="arch-box yellow">Formatted Result</div>
+    </div>
+  </div>
+
+  <h3>Minimal Webhook Receiver (Node.js)</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">javascript</span><span class="code-label">webhook-receiver.js</span></div>
+    <pre><code>const http = require('http');
+const { exec } = require('child_process');
+
+const SECRET = process.env.WEBHOOK_SECRET;
+const PORT = process.env.PORT || 3000;
+
+const server = http.createServer((req, res) => {
+  if (req.method !== 'POST') {
+    res.writeHead(405); res.end(); return;
+  }
+
+  let body = '';
+  req.on('data', chunk => body += chunk.toString());
+  req.on('end', () => {
+    <span class="cm">// Validate shared secret</span>
+    const sig = req.headers['x-webhook-secret'];
+    if (sig !== SECRET) {
+      res.writeHead(401); res.end('Unauthorized'); return;
+    }
+
+    let payload;
+    try { payload = JSON.parse(body); }
+    catch { res.writeHead(400); res.end('Bad JSON'); return; }
+
+    <span class="cm">// Route to appropriate Claude task</span>
+    const task = buildTask(req.url, payload);
+    if (!task) { res.writeHead(400); res.end('Unknown event'); return; }
+
+    res.writeHead(202); res.end('Accepted');
+
+    <span class="cm">// Run Claude non-interactively</span>
+    const cmd = `claude -p "${task.replace(/"/g, '\\"')}"`;
+    exec(cmd, { env: process.env }, (err, stdout, stderr) => {
+      if (err) {
+        console.error('[Claude Error]', stderr);
+        return;
+      }
+      handleOutput(req.url, payload, stdout.trim());
+    });
+  });
+});
+
+function buildTask(route, payload) {
+  if (route === '/github/push') {
+    return `A push was made to branch ${payload.ref}.
+      Commits: ${JSON.stringify(payload.commits?.slice(0,3))}.
+      Generate a one-paragraph plain-English summary of what changed.`;
+  }
+  if (route === '/alert/trading') {
+    return `Trading alert received: ${JSON.stringify(payload)}.
+      Summarise the signal and state: action, instrument, direction, confidence.
+      Output: JSON {action, instrument, direction, confidence, note}`;
+  }
+  if (route === '/deploy/failed') {
+    return `Deployment failed: ${JSON.stringify(payload)}.
+      Identify the likely cause from the error message.
+      Suggest the three most probable fixes.
+      Output: markdown bullet list.`;
+  }
+  return null;
+}
+
+function handleOutput(route, payload, output) {
+  console.log(`[${new Date().toISOString()}] ${route}`);
+  console.log(output);
+  <span class="cm">// Extend: post to Slack, write to DB, send email, etc.</span>
+}
+
+server.listen(PORT, () => console.log(`Webhook receiver on :${PORT}`));</code></pre>
+  </div>
+
+  <h3>Expose Locally via Tailscale Funnel</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash</span><span class="code-label">Expose webhook receiver without port forwarding</span></div>
+    <pre><code><span class="cm"># Start your receiver</span>
+node webhook-receiver.js &
+
+<span class="cm"># Expose via Tailscale Funnel (public HTTPS URL)</span>
+tailscale funnel 3000
+
+<span class="cm"># Your public URL becomes something like:</span>
+<span class="cm"># https://your-machine.tailnet-name.ts.net/</span>
+
+<span class="cm"># Use this URL in TradingView, GitHub webhooks, etc.</span></code></pre>
+  </div>
+
+  <h3>GitHub Webhook Integration</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash</span><span class="code-label">Register webhook via GitHub CLI</span></div>
+    <pre><code><span class="cm"># Register webhook on your repo</span>
+gh api repos/:owner/:repo/hooks \
+  --method POST \
+  --field "name=web" \
+  --field "active=true" \
+  --field "events[]=push" \
+  --field "events[]=pull_request" \
+  --field "config[url]=https://your-receiver-url/github/push" \
+  --field "config[content_type]=json" \
+  --field "config[secret]=$WEBHOOK_SECRET"</code></pre>
+  </div>
+
+  <h3>TradingView Alert → Claude Pipeline</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">json</span><span class="code-label">TradingView alert message format (JSON body)</span></div>
+    <pre><code>{
+  <span class="ky">"instrument"</span>: <span class="vl">"{{ticker}}"</span>,
+  <span class="ky">"action"</span>: <span class="vl">"{{strategy.order.action}}"</span>,
+  <span class="ky">"price"</span>: <span class="vl">{{close}}</span>,
+  <span class="ky">"time"</span>: <span class="vl">"{{time}}"</span>,
+  <span class="ky">"strategy"</span>: <span class="vl">"{{strategy.order.comment}}"</span>
+}</code></pre>
+  </div>
+
+  <div class="callout green">
+    <div class="callout-title">Full pipeline</div>
+    <p>TradingView fires alert → JSON POST to your Tailscale Funnel URL → webhook receiver → <code>claude -p</code> → structured analysis → logged to file or posted to Slack/Telegram. No polling, no manual steps.</p>
+  </div>
+
+  <h3>Security Checklist for Webhooks</h3>
+  <ul>
+    <li>Always validate shared secret or HMAC signature before processing</li>
+    <li>Return <code>202 Accepted</code> immediately, process async (never block the HTTP response)</li>
+    <li>Sanitize all payload fields before interpolating into Claude prompts</li>
+    <li>Log all incoming payloads with timestamps for audit trail</li>
+    <li>Rate-limit: reject if same source sends &gt;N requests per minute</li>
+    <li>Run webhook receiver as a low-privilege user, not root</li>
+    <li>Never expose raw payload content in Claude's output that gets forwarded to public channels</li>
+  </ul>
+</section>
+
+<!-- 12 API KEYS -->
+<section id="api-keys" class="reveal">
+  <div class="section-num">12 / API Key Management</div>
+  <h2>Secrets, rotation, and operational security</h2>
+  <p class="section-intro">API keys are the attack surface. One leaked key can compromise your Anthropic account, your GitHub repos, your database. This section is non-optional.</p>
+
+  <h3>The Hierarchy of Key Storage (Best to Worst)</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Method</th><th>Security</th><th>Usability</th><th>Use for</th></tr></thead>
+      <tbody>
+        <tr><td>Secrets manager (Vault, AWS SM)</td><td class="yes">Excellent</td><td class="warn">Moderate</td><td>Production, team, CI/CD</td></tr>
+        <tr><td>Environment variable (shell profile)</td><td class="yes">Good</td><td class="yes">High</td><td>Dev machine, personal automation</td></tr>
+        <tr><td>.env file (gitignored)</td><td class="warn">Acceptable</td><td class="yes">High</td><td>Project-local dev only</td></tr>
+        <tr><td>Config file (committed)</td><td class="no">Never</td><td class="yes">High</td><td>Never. Ever.</td></tr>
+        <tr><td>Hardcoded in script</td><td class="no">Never</td><td class="yes">High</td><td>Never. Ever.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Anthropic API Key — Setup & Scope</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash</span><span class="code-label">Key management patterns</span></div>
+    <pre><code><span class="cm"># Never do this:</span>
+<span class="er">ANTHROPIC_API_KEY="sk-ant-api03-..." claude -p "task"  # key in shell history</span>
+
+<span class="cm"># Do this instead:</span>
+export ANTHROPIC_API_KEY="sk-ant-api03-..."  <span class="cm"># set once in profile</span>
+claude -p "task"                              <span class="cm"># key not in command</span>
+
+<span class="cm"># For scripts — load from .env without history exposure:</span>
+set -a && source .env && set +a
+claude -p "task"
+
+<span class="cm"># Check your shell history for accidental key exposure:</span>
+grep -i "sk-ant" ~/.bash_history
+grep -i "sk-ant" ~/.zsh_history</code></pre>
+  </div>
+
+  <h3>Multi-Key Setup (Different Contexts)</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash</span><span class="code-label">~/.bashrc — context-specific keys</span></div>
+    <pre><code><span class="cm"># Default key (personal / dev)</span>
+export ANTHROPIC_API_KEY="sk-ant-api03-personal..."
+
+<span class="cm"># Functions to switch context</span>
+alias claude-work='ANTHROPIC_API_KEY="sk-ant-api03-work..." claude'
+alias claude-prod='ANTHROPIC_API_KEY="sk-ant-api03-prod..." claude'
+
+<span class="cm"># GitHub tokens — separate per use</span>
+export GITHUB_TOKEN="ghp_personal..."         <span class="cm"># personal repos</span>
+export GITHUB_WORK_TOKEN="ghp_work..."        <span class="cm"># work org</span>
+
+<span class="cm"># Database per environment</span>
+export DEV_DATABASE_URL="postgresql://localhost:5432/dev"
+export STAGING_DATABASE_URL="postgresql://staging-host/app"
+<span class="cm"># NEVER: export PROD_DATABASE_URL in local profile</span></code></pre>
+  </div>
+
+  <h3>Key Rotation Protocol</h3>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num"></div>
+      <div class="step-content"><h4>Schedule rotation (every 90 days minimum)</h4><p>Set a calendar reminder. Don't wait for a breach. Anthropic API keys, GitHub PATs, database passwords — all on rotation schedule.</p></div>
+    </div>
+    <div class="step">
+      <div class="step-num"></div>
+      <div class="step-content"><h4>Generate new key before revoking old</h4><p>Create the replacement, deploy it, verify it works, then revoke the old key. Never revoke first.</p></div>
+    </div>
+    <div class="step">
+      <div class="step-num"></div>
+      <div class="step-content"><h4>Update all consumers</h4><p>Shell profiles, .env files, CI/CD secrets, MCP configs. Check every location where the old key lives.</p></div>
+    </div>
+    <div class="step">
+      <div class="step-num"></div>
+      <div class="step-content"><h4>Verify no residual exposure</h4><p>Search bash/zsh history. Check git log for accidental commits. Search IDE settings. Check clipboard managers.</p></div>
+    </div>
+    <div class="step">
+      <div class="step-num"></div>
+      <div class="step-content"><h4>Revoke the old key</h4><p>Via Anthropic console → API Keys → Revoke. Confirm it's inactive by running a request with the old key (expect 401).</p></div>
+    </div>
+  </div>
+
+  <h3>Incident Response: Leaked Key</h3>
+  <div class="callout danger">
+    <div class="callout-title">If a key is exposed</div>
+    <p><strong>Immediately:</strong> Revoke it in the Anthropic console (or GitHub / DB provider). Don't wait to investigate first — revoke first, investigate second. Then: audit usage logs for that key. Rotate all keys in the same environment (assume lateral compromise). Check git history with <code>git log -p | grep sk-ant</code> and if found, rewrite history or consider the repo compromised.</p>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash</span><span class="code-label">Scan for accidentally committed secrets</span></div>
+    <pre><code><span class="cm"># Scan entire git history for Anthropic keys</span>
+git log -p | grep -E "sk-ant-api[0-9]+"
+
+<span class="cm"># Scan for common secret patterns</span>
+git log -p | grep -E "(api_key|api-key|secret|password|token)\s*[=:]\s*['\"]?[a-zA-Z0-9]{20,}"
+
+<span class="cm"># If found — remove from history (nuclear option)</span>
+git filter-branch --force --index-filter \
+  'git rm --cached --ignore-unmatch path/to/file' \
+  --prune-empty --tag-name-filter cat -- --all
+
+<span class="cm"># Or use BFG Repo Cleaner (faster)</span>
+bfg --replace-text secrets.txt my-repo.git</code></pre>
+  </div>
+
+  <h3>MCP Key Security</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash</span><span class="code-label">Correct: keys in env, not in config</span></div>
+    <pre><code><span class="cm"># WRONG — key in config file (may be committed):</span>
+<span class="er"># "env": { "GITHUB_TOKEN": "ghp_actualkey..." }</span>
+
+<span class="cm"># CORRECT — reference env variable:</span>
+<span class="cm"># "env": { "GITHUB_TOKEN": "${GITHUB_TOKEN}" }</span>
+
+<span class="cm"># Pass key via -e flag (writes ref, not value, to config)</span>
+claude mcp add github -e GITHUB_TOKEN \
+  -- npx -y @modelcontextprotocol/server-github</code></pre>
+  </div>
+</section>
+
+<!-- 13 AUTOMATION -->
+<section id="automation" class="reveal">
+  <div class="section-num">13 / Automation</div>
+  <h2>Scheduled tasks and reporting pipelines</h2>
+  <p class="section-intro">Claude Code's print mode makes it a composable automation component. Pipe it, schedule it, chain it. Every repetitive analysis task is a candidate for automation.</p>
+
+  <h3>Daily Briefing (Cron)</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash</span><span class="code-label">crontab -e</span></div>
+    <pre><code><span class="cm"># Daily 08:00 Mon–Fri</span>
+0 8 * * 1-5 /bin/bash /home/user/scripts/daily-briefing.sh
+
+<span class="cm"># daily-briefing.sh</span>
+#!/bin/bash
+source ~/.bashrc
+REPORT_DIR="$HOME/reports"
+mkdir -p "$REPORT_DIR"
+OUTPUT="$REPORT_DIR/daily-$(date +%Y%m%d).md"
+
+claude -p "
+You are a daily briefing assistant. Today is $(date +%Y-%m-%d).
+
+Review:
+1. Git log since yesterday: $(git -C ~/project log --since=yesterday --oneline 2>/dev/null | head -20)
+2. Current branch status: $(git -C ~/project status --short 2>/dev/null)
+
+Output a structured markdown briefing:
+## $(date +%Y-%m-%d) Daily Briefing
+### Commits Yesterday
+### Open Issues (if any git todo/fixme comments)
+### Suggested Focus Today
+### Blockers to Watch
+
+Be direct. Max 30 lines.
+" > "$OUTPUT"
+
+echo "Briefing: $OUTPUT"</code></pre>
+  </div>
+
+  <h3>Weekly Engineering Report</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash</span><span class="code-label">weekly-report.sh — run every Monday</span></div>
+    <pre><code>#!/bin/bash
+source ~/.bashrc
+WEEK=$(date +%Y-W%V)
+OUTPUT="reports/weekly-$WEEK.md"
+
+COMMITS=$(git log --since='7 days ago' --oneline | wc -l)
+AUTHORS=$(git log --since='7 days ago' --format='%an' | sort -u | tr '\n' ', ')
+
+claude -p "
+Generate a structured weekly engineering report for week $WEEK.
+
+Stats available:
+- Total commits this week: $COMMITS
+- Contributors: $AUTHORS
+- Git log: $(git log --since='7 days ago' --oneline | head -40)
+
+Produce:
+## Week $WEEK Engineering Report
+### Shipped
+### In Progress
+### Blockers
+### Metrics
+### Next Week Priorities
+
+Tone: direct, factual, no filler. Format: GitHub-flavored markdown.
+" > "$OUTPUT"
+
+echo "Report: $OUTPUT"</code></pre>
+  </div>
+
+  <h3>CI Pipeline — AI Code Review</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">yaml</span><span class="code-label">.github/workflows/ai-review.yml</span></div>
+    <pre><code>name: AI Code Review
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Get diff
+        id: diff
+        run: |
+          git diff origin/main...HEAD --stat > diff-stat.txt
+          git diff origin/main...HEAD > diff-full.txt
+
+      - name: Run AI Review
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          claude -p "
+            Review this pull request diff:
+            
+            Stats: $(cat diff-stat.txt)
+            Full diff: $(cat diff-full.txt | head -500)
+            
+            Focus on:
+            - Security issues [HIGH/MED/LOW]
+            - Logic errors [HIGH/MED/LOW]  
+            - Missing error handling [HIGH/MED/LOW]
+            - Missing tests [HIGH/MED/LOW]
+            - Performance concerns [HIGH/MED/LOW]
+            
+            Skip: style, formatting, naming preferences.
+            Output: markdown bullet list. Be direct. Skip praise.
+          " > review.md
+          cat review.md
+
+      - name: Post review as PR comment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const review = fs.readFileSync('review.md', 'utf8');
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `## 🤖 AI Code Review\n\n${review}`
+            });</code></pre>
+  </div>
+
+  <h3>Multi-Stage Report Pipeline</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash</span><span class="code-label">pipeline.sh — gather, analyse, format, distribute</span></div>
+    <pre><code>#!/bin/bash
+<span class="cm"># Stage 1: Gather raw data</span>
+RAW_COMMITS=$(git log --since='7 days ago' --format='%H|%an|%s|%ad' --date=short)
+RAW_ISSUES=$(gh issue list --state=open --json number,title,labels --jq '.[:10]')
+
+<span class="cm"># Stage 2: Claude analysis</span>
+ANALYSIS=$(claude -p "
+  Given: commits=$RAW_COMMITS issues=$RAW_ISSUES
+  Identify: top 3 themes, any recurring failure patterns, urgent items.
+  Output: JSON {themes:[], patterns:[], urgent:[]}
+")
+
+<span class="cm"># Stage 3: Claude formatting</span>
+REPORT=$(claude -p "
+  Using this analysis: $ANALYSIS
+  Format as a Slack-ready message (no markdown headers, use emoji).
+  Max 10 lines. Lead with most urgent item.
+")
+
+<span class="cm"># Stage 4: Distribute</span>
+curl -X POST "$SLACK_WEBHOOK_URL" \
+  -H 'Content-type: application/json' \
+  --data "{\"text\": \"$REPORT\"}"</code></pre>
+  </div>
+</section>
+
+<!-- 14 TEAM -->
+<section id="team" class="reveal">
+  <div class="section-num">14 / Team Workflows</div>
+  <h2>Shared configs and team consistency</h2>
+  <p class="section-intro">Individual Claude Code sessions are easy to configure. Team consistency requires shared defaults, private overrides, and explicit conventions everyone understands.</p>
+
+  <h3>The Layered Config Model</h3>
+  <div class="arch-diagram">
+    <div class="arch-row"><div class="arch-box accent">Committed: CLAUDE.md</div><div class="arch-arrow">→ everyone gets project rules</div></div>
+    <div style="margin:6px 0;"></div>
+    <div class="arch-row"><div class="arch-box blue">Committed: .mcp.json</div><div class="arch-arrow">→ everyone gets same server definitions</div></div>
+    <div style="margin:6px 0;"></div>
+    <div class="arch-row"><div class="arch-box yellow">Local: ~/.claude.json</div><div class="arch-arrow">→ each dev adds own tokens (not committed)</div></div>
+    <div style="margin:6px 0;"></div>
+    <div class="arch-row"><div class="arch-box purple">Global: ~/.claude/CLAUDE.md</div><div class="arch-arrow">→ personal preferences, all projects</div></div>
+  </div>
+
+  <h3>Shared .mcp.json (No Secrets)</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">json</span><span class="code-label">.mcp.json — commit this</span></div>
+    <pre><code>{
+  <span class="ky">"mcpServers"</span>: {
+    <span class="ky">"github"</span>: {
+      <span class="ky">"type"</span>: <span class="vl">"stdio"</span>,
+      <span class="ky">"command"</span>: <span class="vl">"npx"</span>,
+      <span class="ky">"args"</span>: [<span class="vl">"-y"</span>, <span class="vl">"@modelcontextprotocol/server-github"</span>],
+      <span class="ky">"env"</span>: {
+        <span class="ky">"GITHUB_PERSONAL_ACCESS_TOKEN"</span>: <span class="vl">"${GITHUB_TOKEN}"</span>
+      }
+    },
+    <span class="ky">"thinking"</span>: {
+      <span class="ky">"type"</span>: <span class="vl">"stdio"</span>,
+      <span class="ky">"command"</span>: <span class="vl">"npx"</span>,
+      <span class="ky">"args"</span>: [<span class="vl">"-y"</span>, <span class="vl">"@modelcontextprotocol/server-sequential-thinking"</span>]
+    }
+  }
+}</code></pre>
+  </div>
+  <p>Each developer adds their own <code>GITHUB_TOKEN</code> as a local environment variable. The server name stays consistent — tool references in CLAUDE.md remain valid across machines.</p>
+
+  <h3>Onboarding a New Team Member</h3>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num"></div>
+      <div class="step-content"><h4>Clone repo — gets CLAUDE.md and .mcp.json</h4><p>Project rules and server definitions are already there. Nothing to configure manually.</p></div>
+    </div>
+    <div class="step">
+      <div class="step-num"></div>
+      <div class="step-content"><h4>Install Claude Code and Node 22</h4><p><code>npm install -g @anthropic-ai/claude-code</code></p></div>
+    </div>
+    <div class="step">
+      <div class="step-num"></div>
+      <div class="step-content"><h4>Set environment variables in shell profile</h4><p><code>ANTHROPIC_API_KEY</code>, <code>GITHUB_TOKEN</code>, <code>DEV_DATABASE_URL</code>. These stay local, never committed.</p></div>
+    </div>
+    <div class="step">
+      <div class="step-num"></div>
+      <div class="step-content"><h4>Run /doctor and /mcp to verify</h4><p>Confirm environment is healthy and all shared servers connect before starting any work.</p></div>
+    </div>
+    <div class="step">
+      <div class="step-num"></div>
+      <div class="step-content"><h4>Read CLAUDE.md</h4><p>Required. Not optional. Every team member must understand the rules before using Claude Code on the project.</p></div>
+    </div>
+  </div>
+
+  <h3>CLAUDE.md as Living Documentation</h3>
+  <div class="callout green">
+    <div class="callout-title">Treat it like code</div>
+    <p>CLAUDE.md should evolve with the project. Every time Claude does something unexpected, update the file to prevent recurrence. Version it, review changes in PRs, and discuss significant updates as a team. It's your shared AI operating agreement.</p>
+  </div>
+
+  <h3>Team Conventions Checklist</h3>
+  <ul>
+    <li>CLAUDE.md is committed and reviewed in PRs like any other file</li>
+    <li>.mcp.json defines server structure — no secrets inside</li>
+    <li>Each developer sets tokens locally via environment variables</li>
+    <li>Branch naming convention documented in CLAUDE.md</li>
+    <li>Forbidden actions explicitly listed — no ambiguity</li>
+    <li>Subagent / worktree patterns agreed before use</li>
+    <li>Task logs kept in /reports/ (gitignored) for audit trail</li>
+    <li>/doctor run and screenshot shared in onboarding docs</li>
+  </ul>
+</section>
+
+<!-- 15 VERIFICATION -->
+<section id="verification" class="reveal">
+  <div class="section-num">15 / Verification</div>
+  <h2>Self-verifying processes</h2>
+  <p class="section-intro">Automation without verification is just fast failure. Every consequential Claude Code output needs a verification gate. Build it in from the start — don't add it after something goes wrong.</p>
+
+  <h3>Levels of Verification</h3>
+  <div class="three-col">
+    <div class="card">
+      <div class="card-label">Level 1</div>
+      <div class="card-title">Self-review</div>
+      <p>Ask Claude to review its own output before you accept it. Works for code, text, JSON. Catches obvious errors.</p>
+    </div>
+    <div class="card">
+      <div class="card-label">Level 2</div>
+      <div class="card-title">Tool-based</div>
+      <p>Run tests, linters, type checkers. Automated tools catch what both you and Claude miss.</p>
+    </div>
+    <div class="card">
+      <div class="card-label">Level 3</div>
+      <div class="card-title">Human gate</div>
+      <p>Diff review before commit. Required for production changes, security-sensitive code, irreversible actions.</p>
+    </div>
+  </div>
+
+  <h3>Self-Review Prompt Pattern</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">text</span><span class="code-label">In-session — after Claude produces output</span></div>
+    <pre><code>Review your last output critically.
+Check:
+1. Does it fully complete the stated task?
+2. Are there any edge cases not handled?
+3. Did you modify anything outside the stated scope?
+4. Would this output pass code review?
+
+If any check fails, fix it now before I accept the output.
+Output: PASS (with summary) or FAIL (with specific issues listed).</code></pre>
+  </div>
+
+  <h3>Full Verification Checklist — 15 Steps</h3>
+  <div class="steps">
+    <div class="step"><div class="step-num"></div><div class="step-content"><h4>Start from a clean git state</h4><p><code>git status</code> must show nothing modified. Never run Claude on a dirty working tree.</p></div></div>
+    <div class="step"><div class="step-num"></div><div class="step-content"><h4>Confirm CLAUDE.md is current</h4><p>Check it reflects the task scope and any special restrictions before starting.</p></div></div>
+    <div class="step"><div class="step-num"></div><div class="step-content"><h4>Run /doctor at session start</h4><p>Especially before automated or long tasks. Verify Node version, API connectivity, MCP status.</p></div></div>
+    <div class="step"><div class="step-num"></div><div class="step-content"><h4>Verify MCP servers with /mcp</h4><p>Never assume connections are live. Confirm before any MCP-dependent task.</p></div></div>
+    <div class="step"><div class="step-num"></div><div class="step-content"><h4>State goal + constraints in message one</h4><p>Single, clear, scoped task. Explicit scope boundaries. Forbidden actions listed.</p></div></div>
+    <div class="step"><div class="step-num"></div><div class="step-content"><h4>Define completion criteria upfront</h4><p>"This task is complete when: tests pass, file X is modified, output matches format Y." Make it checkable.</p></div></div>
+    <div class="step"><div class="step-num"></div><div class="step-content"><h4>Monitor context with /cost</h4><p>Every 20–30 turns. Run /compact before 70% window use. Switch sessions at 80%+.</p></div></div>
+    <div class="step"><div class="step-num"></div><div class="step-content"><h4>Stage long tasks with checkpoints</h4><p>No more than 3–4 logical stages per session. Gate progress between stages.</p></div></div>
+    <div class="step"><div class="step-num"></div><div class="step-content"><h4>Review diffs before every commit</h4><p>Use <code>git add -p</code>, never <code>git add .</code>. Read every hunk. Claude modifies files; you own the commit.</p></div></div>
+    <div class="step"><div class="step-num"></div><div class="step-content"><h4>Run tests after every change</h4><p>Ask Claude to run and confirm test passage. Don't accept completion without it.</p></div></div>
+    <div class="step"><div class="step-num"></div><div class="step-content"><h4>Run linter and type checker</h4><p>Automated tools catch what both you and Claude miss. Make this part of the session close ritual.</p></div></div>
+    <div class="step"><div class="step-num"></div><div class="step-content"><h4>Confirm no unintended file changes</h4><p><code>git status</code> after every session. Unexplained changes are a red flag — investigate before committing.</p></div></div>
+    <div class="step"><div class="step-num"></div><div class="step-content"><h4>Request explicit completion confirmation</h4><p>Final message: "Confirm: task complete, tests pass, no unintended changes." Require a direct answer.</p></div></div>
+    <div class="step"><div class="step-num"></div><div class="step-content"><h4>Log the session</h4><p>Save task, what was done, what was not done, any issues. Claude has no memory — you must maintain the record.</p></div></div>
+    <div class="step"><div class="step-num"></div><div class="step-content"><h4>Update CLAUDE.md with anything unexpected</h4><p>Every unexpected behaviour is a gap in your config. Close it immediately while it's fresh.</p></div></div>
+  </div>
+
+  <h3>Automated Post-Task Verification Script</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash</span><span class="code-label">verify.sh — run after every Claude session</span></div>
+    <pre><code>#!/bin/bash
+<span class="cm"># verify.sh — quick post-session health check</span>
+echo "=== POST-SESSION VERIFICATION ==="
+echo ""
+
+<span class="cm"># 1. Git state</span>
+echo "── Git Status ──"
+git status --short
+echo ""
+
+<span class="cm"># 2. Unexpected file changes</span>
+CHANGED=$(git diff --name-only HEAD 2>/dev/null | wc -l)
+echo "Files changed: $CHANGED"
+if [ "$CHANGED" -gt 0 ]; then
+  git diff --name-only HEAD
+fi
+echo ""
+
+<span class="cm"># 3. Run tests</span>
+echo "── Tests ──"
+npm test 2>&1 | tail -10
+echo ""
+
+<span class="cm"># 4. Linter</span>
+echo "── Lint ──"
+npm run lint 2>&1 | tail -5
+echo ""
+
+echo "=== DONE. Review above before committing. ==="</code></pre>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>Claude Code Playbook v2 · March 2026 · 15 sections</p>
+  <span class="footer-badge">Infrastructure, not magic</span>
+</footer>
+
+<script>
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.04, rootMargin: '0px 0px -30px 0px' });
+reveals.forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
